@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/auth-helpers"
+import { prisma } from "@/lib/prisma"
+import { z } from "zod"
+
+const productSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().optional(),
+  price: z.number().min(0),
+  imageUrl: z.string().url().optional().or(z.literal("")),
+  isAvailable: z.boolean(),
+  isFeatured: z.boolean(),
+  categoryId: z.string().min(1),
+})
+
+export async function GET() {
+  try {
+    await requireAdmin()
+    const products = await prisma.product.findMany({
+      include: { category: true },
+      orderBy: { createdAt: "desc" },
+    })
+    return NextResponse.json(products)
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    await requireAdmin()
+    const body = await request.json()
+    const data = productSchema.parse(body)
+
+    const product = await prisma.product.create({
+      data,
+    })
+
+    return NextResponse.json(product, { status: 201 })
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Invalid input", details: error.errors },
+        { status: 400 }
+      )
+    }
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    )
+  }
+}

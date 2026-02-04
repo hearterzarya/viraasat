@@ -1,0 +1,18 @@
+import { GalleryForm } from "@/components/admin/gallery-form"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
+export default function NewGalleryPage() {
+  return (
+    <div>
+      <h1 className="text-3xl font-heading font-bold text-charcoal mb-8">New Gallery Image</h1>
+      <Card className="border-primary/20 max-w-2xl">
+        <CardHeader>
+          <CardTitle>Image Details</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <GalleryForm />
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
